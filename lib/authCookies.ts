@@ -65,14 +65,20 @@ function isLive(c: SetCookie, now: Date): boolean {
   return c.value !== "" && !(c.maxAge !== undefined && c.maxAge <= 0) && !(c.expires !== undefined && c.expires <= now);
 }
 
-/** The backend's session cookie (name ends with `session_token`, value not empty). Last one wins. */
+/**
+ * The backend's session cookie (name ends with `session_token`, value not empty).
+ * Tracked per name: the cloud backend clears other variants (e.g. `__Secure-…session_token=; Max-Age=0`)
+ * after setting the live `__Host-…session_token`, and a clear of one name must not drop another name.
+ * Of the names still live, the one set last wins.
+ */
 export function findSessionCookie(setCookies: SetCookie[], now: Date = new Date()): SetCookie | undefined {
-  let found: SetCookie | undefined;
+  const live = new Map<string, SetCookie>();
   for (const c of setCookies) {
     if (!c.name.endsWith("session_token")) continue;
-    found = isLive(c, now) ? c : undefined;
+    live.delete(c.name);
+    if (isLive(c, now)) live.set(c.name, c);
   }
-  return found;
+  return [...live.values()].pop();
 }
 
 /** All cookies with a value (the two-factor state). The session cookie is not excluded: it is not issued at this step. */
