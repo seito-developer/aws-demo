@@ -43,6 +43,31 @@ describe("sign-in route (8.3, 8.7, 8.8, 8.17, 8.23)", () => {
     expect(env.client.calls.find((c) => c.method === "sendOtp")?.input).toEqual({ cookie: "better-auth.session_token=tok.sig%3D" });
   });
 
+  it("cloud backend shape: live __Host- session followed by clears of other names still goes into the ticket", async () => {
+    // Order and attributes as the Amplify preview backend sent them on 2026-12-07 (values and Domains replaced).
+    const cloud = [
+      "__Host-amplifygen3.session_token=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=None; Partitioned",
+      "__Secure-amplifygen3.session_token=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax",
+      "__Secure-amplifygen3.session_token=; Max-Age=0; Path=/; Domain=backend.example.com; Secure; HttpOnly; SameSite=None; Partitioned",
+      "__Host-amplifygen3.session_token=cloudtok.sig%2B%3D; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Lax",
+      "__Secure-amplifygen3.session_token=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax",
+    ];
+    const env = makeEnv({ signInEmail: ok({ redirect: false, token: "t", user: { id: "u1" } }, cloud), sendOtp: ok({ status: true }) });
+    const res = await handleSignIn(signIn(), env.deps);
+    expect(res.status).toBe(200);
+    noSession(res);
+    const opened = openTicket(setCookiesOf(res)[0]!.value, KEY, env.clock.now);
+    expect(opened.ok && opened.payload.kind).toBe("enrollment");
+    expect(opened.ok && opened.payload.pendingSession).toEqual({ name: "__Host-amplifygen3.session_token", value: "cloudtok.sig%2B%3D" });
+    expect(env.client.calls.find((c) => c.method === "sendOtp")?.input).toEqual({ cookie: "__Host-amplifygen3.session_token=cloudtok.sig%2B%3D" });
+  });
+
+  it("a session cleared later under the same name is not used", async () => {
+    const env = makeEnv({ signInEmail: ok({}, [SESSION, "better-auth.session_token=; Max-Age=0; Path=/"]) });
+    const res = await handleSignIn(signIn(), env.deps);
+    expect(res.status).toBe(502);
+  });
+
   it("both first-step outcomes give the same response body", async () => {
     const a = makeEnv({ signInEmail: ok({ twoFactorRedirect: true }, [TWO_FACTOR]) });
     const b = makeEnv({ signInEmail: ok({}, [SESSION]) });
