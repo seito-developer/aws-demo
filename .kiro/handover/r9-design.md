@@ -1,7 +1,7 @@
 # R9: UI リデザイン（設計書 DESIGN-kiro-dev.md 準拠）
 
 - ブランチ: `feature/ui-redesign`（`feature/ai-chatbot` の 9054f38 から作成）
-- PR: PR_URL_PLACEHOLDER（base `feature/ai-chatbot`、未マージ）。PR #2 には手を入れていない
+- PR: https://github.com/seito-developer/aws-demo/pull/3（base `feature/ai-chatbot`、未マージ）。PR #2 には手を入れていない
 - 変えたのは見た目とレイアウトだけ。ルート、API 呼び出し、状態管理、テストの中身は変えていない。パッケージの追加もない
 
 ## 設計書のどこを、どこに当てたか
