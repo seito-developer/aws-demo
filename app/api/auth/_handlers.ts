@@ -186,7 +186,8 @@ export async function handleSecondStepVerify(request: Request, deps: AuthRouteDe
 
   const res = await deps.client.verifyOtp({ code, cookie });
   if (!res.ok) {
-    if (res.status === 429) return rateLimited(res);
+    // The platform sends its lock as 429 too; that one keeps the lock message.
+    if (res.status === 429 && res.code !== "ACCOUNT_TEMPORARILY_LOCKED") return rateLimited(res);
     // A wrong code is NOT counted in login_attempts (Requirement 8.23: the platform locks it separately).
     const view = mapSecondStepError(res.code ?? "");
     const clear = view.restartSignIn ? [ticketClearCookie()] : [];

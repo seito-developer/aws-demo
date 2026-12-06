@@ -157,6 +157,18 @@ describe("second-step verify (8.4, 8.7-8.14)", () => {
     expect(wrong.headers.getSetCookie()).toEqual([]);
   });
 
+  // The local backend answers a lock with HTTP 429 (measured in task 12.1), not 400.
+  it("platform lock sent as 429 shows the lock message, not the generic rate limit", async () => {
+    const { env, ticket } = await started("second_step");
+    (env.client as unknown as { verifyOtp: unknown }).verifyOtp = async () => fail(429, "ACCOUNT_TEMPORARILY_LOCKED");
+    const res = await handleSecondStepVerify(post("/api/auth/second-step/verify", { code: "1" }, ticket), env.deps);
+    expect(res.status).toBe(429);
+    const body = await res.json();
+    expect(body.error.code).toBe("ACCOUNT_TEMPORARILY_LOCKED");
+    expect(body.canResend).toBe(false);
+    noSession(res);
+  });
+
   it("tampered, expired and missing tickets ask to start over and clear the ticket", async () => {
     const { env, ticket } = await started("second_step");
     const tampered = ticket.slice(0, -2) + (ticket.endsWith("AA") ? "BB" : "AA");
