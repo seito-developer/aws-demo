@@ -17,10 +17,17 @@
 - OpenAI API の API キーはサーバー側（Chat_API）のみで保持し、ブラウザには送信しない。
 - 対応言語は日本語を主とし、英語の入力にも応答できるものとする。
 - 初期リリースは単一ユーザー種別の一般利用者向けとし、ユーザー認証（サインアップ、メールアドレス確認、サインイン、2 段階認証、サインアウト、セッション管理）を含める。会話履歴はブラウザ単位ではなく、認証済みユーザー単位で保持する。
-- ユーザー認証の仕組みは外部の認証サービスを利用する。具体的なサービスの選定と、確認コードのメール送信手段は設計フェーズで決定する。
-- 確認コードに関する次の数値は、指定がないため置いた仮定である。確認コードの有効期間は 10 分、確認コードの誤入力の上限は 5 回、確認コードの再送のクールダウンは 60 秒とする。
-- 確認コードはサインアップ時のメールアドレス確認とサインイン時の 2 段階認証の両方に用いる。
-- サインアップ時にメールアドレスが登録済みである旨を表示する既存の挙動は維持する。メールアドレスの存在を明かさない要件は、サインインと確認コードの再送に適用する。
+- 実行基盤は AWS Amplify Gen 3 とし、ユーザー認証は Amplify Gen 3 の認証機能を利用する。以降の認証に関する数値と挙動は、この基盤の仕様に合わせている。
+- 確認コードに関する次の数値を置く。確認コードの有効期間は 3 分（基盤の固定値）、確認コードの誤入力の上限は 5 回（仮定）、確認コードの再送の間隔は 60 秒（仮定）とする。
+- 確認コードはサインイン時の 2 段階認証（2 段階認証の初回登録を含む）にのみ用いる。サインアップ時のメールアドレス確認は、メールに記載した確認リンクのクリックで行う。確認リンクの有効期間は 600 秒とする。
+- 確認コードの再送間隔 60 秒とサインインのロックアウトは、本アプリケーション自身の認証経路（画面と /api/auth/\* ルート）で強制する。基盤のサインイン API を直接呼び出す操作は、この保証の対象外とする。
+- サインアップ時は、メールアドレスが登録済みかどうかにかかわらず、確認メールを送信した旨のみを表示する。メールアドレスの存在を明かさない要件は、サインアップ、サインイン、確認コードの再送に適用する。
+- 2 段階認証は、初回サインイン時に利用者が、メールで送信された確認コードによる登録を完了する方式とする。2 段階認証を完了していない Session は、データ層と Chat_API の両方で Conversation の読み書きを拒否する。基盤のサインイン API の直接呼び出しによる 2 段階認証の回避が不可能であるとは主張しない。
+- Session の絶対的な有効期間 24 時間は、ローカル検証で基盤の挙動を確認したうえで確定する。確認結果により、Requirement 8 の該当する受け入れ基準を更新する。
+- メール送信について、開発中は基盤の共有送信元を利用してよい（1 日あたり最大 100 通、英語の本文のみ）。公開リリース前に、Amazon SES などの独自 SMTP サービスと日本語のメールテンプレートへ切り替える。この条件は前提として扱い、受け入れ基準にはしない。
+- 受容する残存リスクとして、次の 2 点を記録する。
+  1. 基盤のサインイン API を直接呼び出すと、確認コードの再送間隔とサインインのロックアウトを回避できる。
+  2. サインイン済みの利用者が、自身の 2 段階認証を無効にできる可能性がある。
 - 設定ページの内容は指定がないため、最小限として次の 3 機能のみとする。サインイン中のメールアドレスの表示、サインアウト、パスワードの変更。パスワード変更時に他の Session を無効にすることは要件としない。パスワード変更に確認コードは要求しない。
 - 具体的な技術選定（フレームワーク、使用する OpenAI のモデル名、ホスティング先）は設計フェーズで決定する。
 - AWS 上に構築する場合、リソースはプロジェクトに割り当てられた Region に作成する。この点は設計フェーズで扱う。
@@ -54,8 +61,9 @@
 - **Auth_Service**: サインアップ、メールアドレス確認、サインイン、2 段階認証、サインアウト、パスワード変更、Session の発行と検証を行う認証サービス。
 - **Session**: Authenticated_User のサインイン状態を表す、有効期限付きの状態（ログインセッション）。Session_Token により識別される。Conversation とは別の概念である。
 - **Session_Token**: Session を識別するために Chat_UI が Chat_API へ送る資格情報。
-- **Verification_Code**: Auth_Service が登録済みメールアドレスへ送信する、本人確認用の使い捨ての数字コード。
-- **Two_Step_Verification**: メールアドレスとパスワードの確認後に、Verification_Code の入力を求めて本人を確認する 2 段階認証。Verification_Code の確認が成功するまで Session を発行しない。
+- **Verification_Code**: Auth_Service が登録済みメールアドレスへ送信する、サインイン時の 2 段階認証（第 2 段階）専用の使い捨ての数字コード。有効期間は 3 分。
+- **Verification_Link**: サインアップ時に Auth_Service が送信する確認メールに記載された、メールアドレス確認用の使い捨てのリンク。有効期間は 600 秒。
+- **Two_Step_Verification**: メールアドレスとパスワードの確認後に、Verification_Code の入力を求めて本人を確認する 2 段階認証。Verification_Code の確認が成功するまで Session を発行しない。初回サインイン時に利用者が登録を完了する。
 - **Message_Serializer**: Conversation を保存用の JSON 形式に変換するコンポーネント。
 - **Message_Parser**: 保存用の JSON 形式から Conversation を復元するコンポーネント。
 
@@ -82,9 +90,10 @@
 
 1. WHEN LLM_Service が応答の断片を生成する, THE Chat_API SHALL その断片を Streaming_Response として Chat_UI に順次配信する。
 2. WHEN Chat_UI が Streaming_Response の断片を受信する, THE Chat_UI SHALL 受信済みの断片を連結して assistant の Message として表示を更新する。
-3. WHEN 利用者が Message を送信する, THE Chat_API SHALL 送信から 3 秒以内に最初の断片の配信を開始する。ただし LLM_Service が正常に応答している場合に限る。
+3. WHEN 利用者が Message を送信し、かつサーバーインスタンスが起動済み（ウォーム）である, THE Chat_API SHALL 送信から 3 秒以内に最初の断片の配信を開始する。ただし LLM_Service が正常に応答している場合に限る。コールドスタートを伴う送信は、この目標の対象外とする。
 4. WHILE Streaming_Response を受信中である, THE Chat_UI SHALL 応答の生成を中止するための操作を利用者に提供する。
 5. WHEN 利用者が応答の生成中止を操作する, THE Chat_UI SHALL Streaming_Response の受信を停止し、受信済みの内容を assistant の Message として残す。
+6. WHEN 1 回の応答の生成が開始から 55 秒に達する, THE Chat_API SHALL その応答の配信を打ち切り、THE Chat_UI SHALL 受信済みの内容を assistant の Message として残し、制限時間により応答が途中で打ち切られた旨を表示する。この 55 秒は Streaming_Response 全体に適用する時間であり、Requirement 5.1 の 30 秒（最初の応答を待つ時間）とは別である。
 
 ### Requirement 3: 会話の文脈保持
 
@@ -123,12 +132,12 @@
 
 #### Acceptance Criteria
 
-1. IF LLM_Service が 30 秒以内に応答を返さない, THEN THE Chat_API SHALL タイムアウトエラーを Chat_UI に返す。
+1. IF LLM_Service が、リクエスト送信から 30 秒以内に最初の応答（最初の断片）を返さない, THEN THE Chat_API SHALL タイムアウトエラーを Chat_UI に返す。この 30 秒は最初の応答を待つ時間に適用し、Streaming_Response 全体の上限 55 秒（Requirement 2.6）とは別である。
 2. IF LLM_Service がエラーを返す, THEN THE Chat_UI SHALL 応答の取得に失敗した旨を表示し、再送信の操作を提供する。
 3. WHEN 利用者が再送信を操作する, THE Chat_API SHALL 直前に失敗した Message を再度 LLM_Service に渡す。
 4. IF LLM_Service がレート制限を示すエラーを返す, THEN THE Chat_UI SHALL 時間をおいて再試行するよう利用者に案内する。
 5. IF Streaming_Response が途中で切断される, THEN THE Chat_UI SHALL 受信済みの内容を残し、応答が中断された旨を表示する。
-6. WHEN Chat_API でエラーが発生する, THE Chat_API SHALL 発生日時、エラー種別、リクエスト識別子をログに記録する。ただし Message の本文、パスワード、Session_Token はログに含めない。
+6. WHEN Chat_API でエラーが発生する, THE Chat_API SHALL 発生日時、エラー種別、リクエスト識別子をログに記録する。ただし Message の本文、パスワード、Session_Token、Verification_Code、Verification_Link のトークン、2 段階認証の状態を保持する Cookie はログに含めない。
 
 ### Requirement 6: 安全性とプライバシー
 
@@ -165,26 +174,29 @@
 
 #### Acceptance Criteria
 
-1. WHEN 利用者が Auth_Page で有効なメールアドレスと 8 文字以上のパスワードでサインアップを操作する, THE Auth_Service SHALL 未確認状態のアカウントを作成し、そのメールアドレスへ Verification_Code を送信する。
-2. WHEN 利用者がサインアップ後に、メールアドレス確認用の正しい Verification_Code を入力する, THE Auth_Service SHALL そのアカウントのメールアドレスを確認済みにする。
-3. IF 利用者が、メールアドレスが未確認のアカウントで正しいパスワードを用いてサインインを操作する, THEN THE Auth_Service SHALL Session を発行せず、そのメールアドレスへ Verification_Code を再送し、THE Auth_Page SHALL メールアドレスの確認が必要である旨を表示する。
-4. IF サインアップに指定されたメールアドレスが確認済みアカウントとして登録済みである, THEN THE Auth_Page SHALL そのメールアドレスは使用できない旨を表示する。
-5. IF サインアップに指定されたパスワードが 8 文字未満である, THEN THE Auth_Page SHALL パスワードの最小文字数を満たしていない旨を表示する。
-6. WHEN 利用者が確認済みのメールアドレスと正しいパスワードでサインインを操作する, THE Auth_Service SHALL そのメールアドレスへ Verification_Code を送信し、THE Auth_Page SHALL Verification_Code の入力欄を表示する。この時点で Auth_Service は Session を発行しない。
-7. WHEN 利用者が、送信された有効な Verification_Code を正しく入力する, THE Auth_Service SHALL Session を発行し、THE Chat_UI SHALL 利用者を Authenticated_User として Chat_Page に遷移させる。
-8. IF 利用者が誤った Verification_Code を入力する, THEN THE Auth_Service SHALL Session を発行せず、THE Auth_Page SHALL Verification_Code が正しくない旨を表示する。
-9. IF Verification_Code の送信から 10 分が経過する, THEN THE Auth_Service SHALL その Verification_Code を無効にし、THE Auth_Page SHALL 有効期限が切れた旨と再送の操作を表示する。
-10. WHEN Verification_Code の入力が受理される, THE Auth_Service SHALL その Verification_Code を無効にし、再度の入力を受理しない。
-11. IF 同一の Verification_Code に対して誤った入力が 5 回に達する, THEN THE Auth_Service SHALL その Verification_Code を無効にし、THE Auth_Page SHALL サインインの最初からやり直す必要がある旨を表示する。
-12. WHEN 利用者が Verification_Code の再送を操作し、直前の送信から 60 秒以上が経過している, THE Auth_Service SHALL 新しい Verification_Code を送信し、直前の Verification_Code を無効にする。
-13. IF 利用者が Verification_Code の再送を操作し、直前の送信から 60 秒が経過していない, THEN THE Auth_Service SHALL 再送を実行せず、THE Auth_Page SHALL 再送できるまでの残り秒数を表示する。
-14. IF 利用者が誤ったメールアドレスまたはパスワードでサインインを操作する, THEN THE Auth_Service SHALL サインインを拒否し、THE Auth_Page SHALL メールアドレスまたはパスワードが正しくない旨を、どちらが誤りか、またはそのメールアドレスが登録済みかを示さずに表示する。
-15. WHEN 利用者が未登録のメールアドレスについて Verification_Code の再送を操作する, THE Auth_Service SHALL 登録済みのメールアドレスの場合と同一の応答を返し、そのメールアドレスが登録済みかを明かさない。
-16. WHEN Authenticated_User がサインアウトを操作する, THE Auth_Service SHALL その Session を無効にし、THE Chat_UI SHALL Auth_Page を表示する。
-17. WHEN Session の発行から 24 時間が経過する, THE Auth_Service SHALL その Session を無効にする。
-18. IF Session が無効または期限切れの状態で Chat_UI が Chat_API にリクエストを送る, THEN THE Chat_API SHALL 認証エラーを返し、THE Chat_UI SHALL Auth_Page を表示する。
-19. IF 認証されていない利用者が Chat_Page、Session_List_Page、または Settings_Page を開こうとする, THEN THE Chat_UI SHALL Auth_Page を表示し、Conversation を表示しない。
-20. IF 同一のメールアドレスに対するパスワードでのサインインが 10 分間に 5 回連続で失敗する, THEN THE Auth_Service SHALL そのメールアドレスのサインインを 15 分間拒否する。
+1. WHEN 利用者が Auth_Page で有効なメールアドレスと 8 文字以上のパスワードでサインアップを操作する, THE Auth_Service SHALL そのメールアドレスが未登録の場合は未確認状態のアカウントを作成し、確認メールに Verification_Link を記載して送信する。
+2. WHEN 利用者が、送信から 600 秒以内に確認メールの Verification_Link をクリックする, THE Auth_Service SHALL そのアカウントのメールアドレスを確認済みにする。
+3. IF 利用者が、送信から 600 秒を超えた Verification_Link をクリックする, THEN THE Auth_Service SHALL その Verification_Link を無効として扱い、THE Auth_Page SHALL 有効期限が切れた旨と確認メールの再送の操作を表示する。
+4. IF 利用者が、メールアドレスが未確認のアカウントで正しいパスワードを用いてサインインを操作する, THEN THE Auth_Service SHALL Session を発行せず、そのメールアドレスへ Verification_Link を記載した確認メールを再送し、THE Auth_Page SHALL メールアドレスの確認が必要である旨を表示する。
+5. WHEN 利用者がサインアップを操作する, THE Chat_UI SHALL 指定されたメールアドレスが登録済みかどうかにかかわらず、確認メールを送信した旨のみを表示する。
+6. IF サインアップに指定されたパスワードが 8 文字未満である, THEN THE Auth_Page SHALL パスワードの最小文字数を満たしていない旨を表示する。
+7. WHEN 利用者が確認済みのメールアドレスと正しいパスワードで初めてサインインを操作する, THE Auth_Page SHALL 2 段階認証の登録を要求し、THE Auth_Service SHALL そのメールアドレスへ Verification_Code を送信する。この時点で Auth_Service は Session を発行しない。
+8. WHEN 2 段階認証を登録済みの利用者が確認済みのメールアドレスと正しいパスワードでサインインを操作する, THE Auth_Service SHALL そのメールアドレスへ Verification_Code を送信し、THE Auth_Page SHALL Verification_Code の入力欄を表示する。この時点で Auth_Service は Session を発行しない。
+9. WHEN 利用者が、送信された有効な Verification_Code を正しく入力する, THE Auth_Service SHALL Session を発行し、THE Chat_UI SHALL 利用者を Authenticated_User として Chat_Page に遷移させる。
+10. WHILE Session が 2 段階認証の第 2 段階を完了していない, THE Chat_API SHALL その Session による Conversation の読み取りと書き込みを拒否し、データ層も同じ拒否を強制する。
+11. IF 利用者が誤った Verification_Code を入力する, THEN THE Auth_Service SHALL Session を発行せず、THE Auth_Page SHALL Verification_Code が正しくない旨を表示する。
+12. IF Verification_Code の送信から 3 分が経過する, THEN THE Auth_Service SHALL その Verification_Code を無効にし、THE Auth_Page SHALL 有効期限が切れた旨と再送の操作を表示する。
+13. WHEN Verification_Code の入力が受理される, THE Auth_Service SHALL その Verification_Code を無効にし、再度の入力を受理しない。
+14. IF 同一の Verification_Code に対して誤った入力が 5 回に達する, THEN THE Auth_Service SHALL その Verification_Code を無効にし、THE Auth_Page SHALL サインインの最初からやり直す必要がある旨を表示する。
+15. WHEN 利用者が本アプリケーションの認証経路（画面と /api/auth/\* ルート）で Verification_Code の再送を操作し、直前の送信から 60 秒以上が経過している, THE Auth_Service SHALL 新しい Verification_Code を送信し、直前の Verification_Code を無効にする。
+16. IF 利用者が本アプリケーションの認証経路（画面と /api/auth/\* ルート）で Verification_Code の再送を操作し、直前の送信から 60 秒が経過していない, THEN THE Auth_Service SHALL 再送を実行せず、THE Auth_Page SHALL 再送できるまでの残り秒数を表示する。基盤のサインイン API の直接呼び出しは、この基準の保証対象外とする。
+17. IF 利用者が誤ったメールアドレスまたはパスワードでサインインを操作する, THEN THE Auth_Service SHALL サインインを拒否し、THE Auth_Page SHALL メールアドレスまたはパスワードが正しくない旨を、どちらが誤りか、またはそのメールアドレスが登録済みかを示さずに表示する。
+18. WHEN 利用者が未登録のメールアドレスについて Verification_Code の再送を操作する, THE Auth_Service SHALL 登録済みのメールアドレスの場合と同一の応答を返し、そのメールアドレスが登録済みかを明かさない。
+19. WHEN Authenticated_User がサインアウトを操作する, THE Auth_Service SHALL その Session を無効にし、THE Chat_UI SHALL Auth_Page を表示する。
+20. WHEN Session の発行から 24 時間が経過する, THE Auth_Service SHALL その Session を無効にする。この基準はローカル検証の結果により確定する（前提条件を参照）。
+21. IF Session が無効または期限切れの状態で Chat_UI が Chat_API にリクエストを送る, THEN THE Chat_API SHALL 認証エラーを返し、THE Chat_UI SHALL Auth_Page を表示する。
+22. IF 認証されていない利用者が Chat_Page、Session_List_Page、または Settings_Page を開こうとする, THEN THE Chat_UI SHALL Auth_Page を表示し、Conversation を表示しない。
+23. IF 本アプリケーションの認証経路（画面と /api/auth/\* ルート）を通る、同一のメールアドレスに対するパスワードでのサインインが 10 分間に 5 回連続で失敗する, THEN THE Auth_Service SHALL そのメールアドレスのサインインを 15 分間拒否する。
 
 ### Requirement 9: ページ構成とナビゲーション
 
