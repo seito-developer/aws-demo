@@ -24,14 +24,14 @@ export function SignUpForm({ api = createAuthApi() }: { api?: AuthApi }): ReactE
   return (
     <form onSubmit={onSubmit} style={form} aria-label="サインアップ">
       <div style={field}>
-        <label htmlFor="signup-email">メールアドレス</label>
-        <input id="signup-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="signup-email">メールアドレス</label>
+        <input id="signup-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="form-input" style={input} />
       </div>
       <div style={field}>
-        <label htmlFor="signup-password">パスワード（8文字以上）</label>
-        <input id="signup-password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="signup-password">パスワード（8文字以上）</label>
+        <input id="signup-password" name="password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="form-input" style={input} />
       </div>
-      <button type="submit" disabled={busy} style={button}>{busy ? "送信中…" : "サインアップ"}</button>
+      <button type="submit" disabled={busy} className="btn btn--primary btn--block" style={button}>{busy ? "送信中…" : "サインアップ"}</button>
       <AuthMessage notice={notice} />
     </form>
   );

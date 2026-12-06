@@ -12,17 +12,23 @@ export const NAV_LINKS = [
 export function AppNav() {
   const pathname = usePathname() ?? "";
   return (
-    <nav className="app-nav" aria-label="メインメニュー">
-      {NAV_LINKS.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          className="app-nav__link"
-          aria-current={pathname === l.href || pathname.startsWith(`${l.href}/`) ? "page" : undefined}
-        >
-          {l.label}
-        </Link>
-      ))}
-    </nav>
+    <header className="app-header">
+      <span className="brand">
+        <span className="brand__mark" aria-hidden="true">AI</span>
+        <span>AI チャット</span>
+      </span>
+      <nav className="app-nav" aria-label="メインメニュー">
+        {NAV_LINKS.map((l) => (
+          <Link
+            key={l.href}
+            href={l.href}
+            className="app-nav__link"
+            aria-current={pathname === l.href || pathname.startsWith(`${l.href}/`) ? "page" : undefined}
+          >
+            {l.label}
+          </Link>
+        ))}
+      </nav>
+    </header>
   );
 }

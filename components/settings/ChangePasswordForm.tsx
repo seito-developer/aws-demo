@@ -24,17 +24,17 @@ export function ChangePasswordForm({ api = createAuthApi() }: { api?: AuthApi })
   }
 
   return (
-    <form onSubmit={onSubmit} style={form} aria-label="パスワードの変更">
-      <h2>パスワードの変更</h2>
+    <form onSubmit={onSubmit} className="card" style={form} aria-label="パスワードの変更">
+      <h2 className="form-title">パスワードの変更</h2>
       <div style={field}>
-        <label htmlFor="current-password">現在のパスワード</label>
-        <input id="current-password" name="currentPassword" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="current-password">現在のパスワード</label>
+        <input id="current-password" name="currentPassword" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className="form-input" style={input} />
       </div>
       <div style={field}>
-        <label htmlFor="new-password">新しいパスワード（8文字以上）</label>
-        <input id="new-password" name="newPassword" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="new-password">新しいパスワード（8文字以上）</label>
+        <input id="new-password" name="newPassword" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className="form-input" style={input} />
       </div>
-      <button type="submit" disabled={busy} style={button}>{busy ? "変更中…" : "パスワードを変更"}</button>
+      <button type="submit" disabled={busy} className="btn btn--primary" style={{ ...button, alignSelf: "flex-start" }}>{busy ? "変更中…" : "パスワードを変更"}</button>
       <AuthMessage notice={notice} />
     </form>
   );

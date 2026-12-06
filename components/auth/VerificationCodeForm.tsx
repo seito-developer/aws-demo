@@ -62,16 +62,16 @@ export function VerificationCodeForm({
   }
 
   return (
-    <form onSubmit={onSubmit} style={form} aria-label="確認コードの入力">
-      <p style={{ margin: 0 }}>メールに届いた確認コードを入力してください。{CODE_TTL_NOTE}</p>
+    <form onSubmit={onSubmit} className="card" style={form} aria-label="確認コードの入力">
+      <p className="muted" style={{ margin: 0 }}>メールに届いた確認コードを入力してください。{CODE_TTL_NOTE}</p>
       <div style={field}>
-        <label htmlFor="code">確認コード</label>
-        <input id="code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="code">確認コード</label>
+        <input id="code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} className="form-input" style={input} />
       </div>
       <div style={row}>
-        <button type="submit" disabled={busy} style={button}>{busy ? "確認中…" : "確認する"}</button>
+        <button type="submit" disabled={busy} className="btn btn--primary" style={button}>{busy ? "確認中…" : "確認する"}</button>
         {canResend ? (
-          <button type="button" onClick={onResend} disabled={busy || remaining > 0} style={button}>
+          <button type="button" onClick={onResend} disabled={busy || remaining > 0} className="btn" style={button}>
             {remaining > 0 ? `コードを再送（あと${remaining}秒）` : "コードを再送"}
           </button>
         ) : null}
