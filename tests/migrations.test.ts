@@ -24,10 +24,10 @@ const enrolled =
 describe("migration files", () => {
   it("exist in dependency order", () => {
     expect(files).toEqual([
-      "0001_user_security.sql",
-      "0002_conversations.sql",
-      "0003_messages.sql",
-      "0004_server_tables.sql",
+      "20261206000001_user_security.sql",
+      "20261206000002_conversations.sql",
+      "20261206000003_messages.sql",
+      "20261206000004_server_tables.sql",
     ]);
   });
 
@@ -51,8 +51,8 @@ describe("migration files", () => {
 });
 
 describe.each([
-  ["0002_conversations.sql", "conversations"],
-  ["0003_messages.sql", "messages"],
+  ["20261206000002_conversations.sql", "conversations"],
+  ["20261206000003_messages.sql", "messages"],
 ])("%s", (file, table) => {
   const sql = read(file);
 
@@ -88,7 +88,7 @@ describe.each([
 });
 
 describe("messages specifics", () => {
-  const sql = read("0003_messages.sql");
+  const sql = read("20261206000003_messages.sql");
   it("checks the parent conversation on insert", () => {
     const i = policies(sql, "messages").find((s) => s.includes(" for insert "));
     expect(i).toContain("exists (select 1 from public.conversations c where c.id = conversation_id)");
@@ -100,7 +100,7 @@ describe("messages specifics", () => {
 });
 
 describe("user_security", () => {
-  const sql = read("0001_user_security.sql");
+  const sql = read("20261206000001_user_security.sql");
   it("grants only SELECT to authenticated", () => {
     expect(grantsOn(sql, "user_security")).toEqual(["grant select on public.user_security to authenticated"]);
   });
@@ -114,7 +114,7 @@ describe("user_security", () => {
 });
 
 describe.each(["rate_limits", "login_attempts", "second_step_sends"])("server-only table %s", (table) => {
-  const sql = read("0004_server_tables.sql");
+  const sql = read("20261206000004_server_tables.sql");
   it("has RLS on, no grants and no policies", () => {
     expect(sql).toContain(`create table public.${table} `);
     expect(sql).toContain(`alter table public.${table} enable row level security`);
