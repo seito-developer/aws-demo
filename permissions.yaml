@@ -1,0 +1,30 @@
+rules:
+  # 1. .env ファイルには触らない（読み取り・書き込み・シェル経由）
+  - capability: fs_read
+    effect: deny
+    match:
+      - "**/.env"
+      - "**/.env.*"
+      - "**/*.env"
+  - capability: fs_write
+    effect: deny
+    match:
+      - "**/.env"
+      - "**/.env.*"
+      - "**/*.env"
+  - capability: shell
+    effect: deny
+    match:
+      - "*.env*"
+
+  # 3. PR を勝手にマージしない
+  - capability: shell
+    effect: deny
+    match:
+      - "gh pr merge*"
+      - "gh api *merge*"
+      - "gh api * -X PUT *"
+      - "gh api * --method PUT *"
+      - "git merge*"
+      - "git push * --force*"
+      - "git push -f*"
