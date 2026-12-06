@@ -1,0 +1,37 @@
+{
+  "name": "kiro-demo",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm dlx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "AI Chatbot",
+      "emailAndPassword": {
+        "enabled": true,
+        "minPasswordLength": 8,
+        "requireEmailVerification": true
+      },
+      "emailVerification": {
+        "expiresIn": 600 // email verification link lifetime (seconds)
+      },
+      "session": {
+        "expiresIn": 86400, // 24 hours (Requirement 8.20)
+        "updateAge": 31536000 // do not extend a session that is in use
+      },
+      "plugins": {
+        // magicLink and emailOtp stay off so they cannot bypass two-step verification
+        "twoFactor": {
+          "enabled": true,
+          "otp": { "enabled": true }
+        }
+      }
+      // trustedOrigins: list only origins Amplify does not host (e.g. your own dev server). Never "*".
+    }
+  }
+}

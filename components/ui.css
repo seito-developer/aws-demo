@@ -1,0 +1,283 @@
+/* Shared styles. Layout rule (Requirement 7.1): fluid widths only (max-width, flex, min-width: 0, wrapping),
+   so nothing is wider than the viewport from 360px to 1920px. tests/ui/layout.test.ts checks this file. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  max-width: 100%;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.6;
+  color: #1a1a1a;
+  background: #fafafa;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  min-width: 0;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.app-nav__link {
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.app-nav__link[aria-current="page"] {
+  background: #e8f0fe;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: #666;
+  overflow-wrap: anywhere;
+}
+
+.error,
+.notice {
+  color: #a40000;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.btn {
+  max-width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: #1a56db;
+  border-color: #1a56db;
+  color: #fff;
+}
+
+.btn--danger {
+  background: #b00020;
+  border-color: #b00020;
+  color: #fff;
+}
+
+.btn--small {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* Chat */
+.chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ai-disclaimer {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #555;
+  overflow-wrap: anywhere;
+}
+
+.message-list {
+  flex: 1;
+  min-width: 0;
+  min-height: 12rem;
+  max-height: 60dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.message {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+}
+
+.message--user {
+  align-self: flex-end;
+  background: #e8f0fe;
+}
+
+.message--assistant {
+  align-self: flex-start;
+  background: #f1f1f1;
+}
+
+.message__role {
+  font-size: 0.75rem;
+  color: #555;
+}
+
+.message__body {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.composer__input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  resize: vertical;
+}
+
+.composer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.composer__count {
+  margin-right: auto;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.composer__count--over {
+  color: #a40000;
+}
+
+/* Conversation list */
+.conversation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conversation-list__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.conversation-list__link {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.conversation-list__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.conversation-list__date {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dialog__box {
+  width: 100%;
+  max-width: 24rem;
+  min-width: 0;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
