@@ -51,7 +51,7 @@ body: `{"redirect": false, "token": "<32 文字>", "user": {…, "emailVerified"
 
 ## PR
 - ブランチ: `fix/cloud-signin`（origin/main `cd82388` から作成）
-- PR: PR_URL_PLACEHOLDER（マージしていない）
+- PR: https://github.com/seito-developer/aws-demo/pull/5（マージしていない）
 
 ## 削除してほしいテストユーザー
 - `r11-signin-test-1796582508@example.com`（id `vFMXA10mi76guPrc1l6yYtqcwOqB7P6X`、env `preview`）
