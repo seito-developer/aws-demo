@@ -118,7 +118,7 @@ export function ChatView({ conversationId }: { conversationId?: string }) {
     <section className="chat">
       <div className="chat__head">
         <h1 className="page-title">チャット</h1>
-        <button type="button" className="btn btn--small" onClick={onNewConversation}>
+        <button type="button" className="btn" onClick={onNewConversation}>
           新しい会話
         </button>
       </div>

@@ -18,11 +18,11 @@ export default async function SettingsPage() {
   const { data, error } = await auth.getSession();
   if (error || !data.session) redirect("/login");
   return (
-    <main style={page}>
-      <h1 style={{ margin: 0 }}>設定</h1>
+    <div style={{ ...page, maxWidth: 640, marginLeft: 0 }}>
+      <h1 className="page-title">設定</h1>
       <AccountInfo email={data.session.user.email ?? ""} />
       <SignOutButton />
       <ChangePasswordForm />
-    </main>
+    </div>
   );
 }

@@ -19,13 +19,13 @@ export function ExpiredLinkNotice({ api = createAuthApi() }: { api?: AuthApi }):
   }
 
   return (
-    <form onSubmit={onSubmit} style={form} aria-label="確認メールの再送">
+    <form onSubmit={onSubmit} className="card" style={form} aria-label="確認メールの再送">
       <AuthMessage notice={notice} />
       <div style={field}>
-        <label htmlFor="resend-email">メールアドレス</label>
-        <input id="resend-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
+        <label className="form-label" htmlFor="resend-email">メールアドレス</label>
+        <input id="resend-email" name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="form-input" style={input} />
       </div>
-      <button type="submit" disabled={busy} style={button}>確認メールを再送</button>
+      <button type="submit" disabled={busy} className="btn" style={button}>確認メールを再送</button>
     </form>
   );
 }

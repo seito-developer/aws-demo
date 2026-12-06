@@ -10,7 +10,7 @@ export const UNTITLED = "（無題の会話）";
 
 /** Rows as shown: newest update first. */
 export function ListRows({ items, onDelete }: { items: ConversationSummary[]; onDelete: (c: ConversationSummary) => void }) {
-  if (items.length === 0) return <p className="muted">保存された会話はありません。</p>;
+  if (items.length === 0) return <p className="muted empty-state">保存された会話はありません。</p>;
   return (
     <ul className="conversation-list">
       {sortConversationsForList(items.map((c) => ({ ...c, ownerId: "", messages: [] }))).map((c) => (
@@ -19,7 +19,7 @@ export function ListRows({ items, onDelete }: { items: ConversationSummary[]; on
             <span className="conversation-list__title">{c.title || UNTITLED}</span>
             <span className="conversation-list__date">{new Date(c.updatedAt).toLocaleString("ja-JP")}</span>
           </Link>
-          <button type="button" className="btn btn--small" onClick={() => onDelete(c)} aria-label={`${c.title || UNTITLED}を削除`}>
+          <button type="button" className="btn btn--small btn--ghost" onClick={() => onDelete(c)} aria-label={`${c.title || UNTITLED}を削除`}>
             削除
           </button>
         </li>
@@ -65,7 +65,9 @@ export function ConversationList() {
 
   return (
     <section>
-      <h1 className="page-title">会話一覧</h1>
+      <div className="page-head">
+        <h1 className="page-title">会話一覧</h1>
+      </div>
       {error ? (
         <p className="error" role="alert">
           {error}

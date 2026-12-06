@@ -14,7 +14,7 @@ export function CopyButton({ text }: { text: string }) {
     }
   }
   return (
-    <button type="button" className="btn btn--small" onClick={copy} aria-label="この回答をコピー">
+    <button type="button" className="btn btn--small btn--ghost" onClick={copy} aria-label="この回答をコピー">
       {copied ? "コピーしました" : "コピー"}
     </button>
   );

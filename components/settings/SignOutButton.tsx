@@ -24,8 +24,10 @@ export function SignOutButton({
     else setNotice(r.notice);
   }
   return (
-    <section aria-label="サインアウト">
-      <button type="button" onClick={onClick} disabled={busy} style={button}>サインアウト</button>
+    <section aria-label="サインアウト" className="card settings-section">
+      <h2 className="form-title">サインアウト</h2>
+      <p className="muted" style={{ margin: 0 }}>この端末からサインアウトします。</p>
+      <button type="button" onClick={onClick} disabled={busy} className="btn" style={{ ...button, alignSelf: "flex-start" }}>サインアウト</button>
       <AuthMessage notice={notice} />
     </section>
   );
